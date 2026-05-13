@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="pt" id="html-root">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oporto Tavern — Wine & Cocktail Bar · Vilamoura</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dark:#0f1520; --navy:#1a2340; --gold:#b5924c; --light-gold:#d4b483;
+    --cream:#f5efe4; --taupe:#9e8e78; --purple:#3d1f6e; --white:#ffffff;
+    --green:#25d366;
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--dark);color:var(--cream);font-family:'Montserrat',sans-serif;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:999;opacity:0.4}
+
+  /* ── HAPPY HOUR POPUP ── */
+  .hh-popup{position:fixed;bottom:28px;left:28px;z-index:500;background:linear-gradient(135deg,rgba(61,31,110,0.97),rgba(26,35,64,0.98));border:1px solid rgba(181,146,76,0.5);padding:20px 24px;max-width:300px;transform:translateY(120px);opacity:0;transition:all 0.5s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none}
+  .hh-popup.show{transform:translateY(0);opacity:1;pointer-events:all}
+  .hh-popup-close{position:absolute;top:8px;right:12px;background:none;border:none;color:var(--taupe);cursor:pointer;font-size:16px;line-height:1}
+  .hh-popup-close:hover{color:var(--gold)}
+  .hh-popup-label{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+  .hh-popup-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--white);line-height:1.1;margin-bottom:6px}
+  .hh-popup-sub{font-size:11px;color:var(--taupe);margin-bottom:14px}
+  .hh-popup-btn{display:inline-block;font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--dark);background:var(--gold);padding:9px 18px;text-decoration:none;transition:background 0.2s}
+  .hh-popup-btn:hover{background:var(--light-gold)}
+  .hh-popup-dot{display:inline-block;width:6px;height:6px;background:var(--gold);border-radius:50%;animation:blink 1.2s ease-in-out infinite;margin-right:6px;vertical-align:middle}
+
+  /* ── WHATSAPP FLOAT ── */
+  .wa-float{position:fixed;bottom:28px;right:28px;z-index:500;display:flex;align-items:center;gap:10px;background:#25d366;color:#fff;text-decoration:none;padding:13px 20px;border-radius:50px;font-size:11px;font-weight:600;letter-spacing:1px;box-shadow:0 4px 20px rgba(37,211,102,0.35);transition:all 0.25s;white-space:nowrap}
+  .wa-float:hover{background:#1ebe5d;transform:translateY(-3px);box-shadow:0 8px 28px rgba(37,211,102,0.45)}
+  .wa-float svg{width:20px;height:20px;fill:#fff;flex-shrink:0}
+
+  /* ── LANG SWITCHER ── */
+  .lang-switcher{display:flex;gap:0;border:1px solid rgba(181,146,76,0.35)}
+  .lang-btn{font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;background:transparent;border:none;color:var(--taupe);padding:7px 12px;cursor:pointer;transition:all 0.2s;border-right:1px solid rgba(181,146,76,0.35)}
+  .lang-btn:last-child{border-right:none}
+  .lang-btn.active{background:var(--gold);color:var(--dark)}
+  .lang-btn:hover:not(.active){color:var(--gold)}
+
+  /* ── NAV ── */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:20px 48px;display:flex;justify-content:space-between;align-items:center;transition:all 0.4s ease;gap:16px}
+  nav.scrolled{background:rgba(15,21,32,0.97);backdrop-filter:blur(12px);padding:12px 48px;border-bottom:1px solid rgba(181,146,76,0.2)}
+  .nav-logo{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--white);letter-spacing:1px;text-decoration:none;flex-shrink:0}
+  .nav-logo span{color:var(--gold)}
+  .nav-links{display:flex;gap:28px;list-style:none}
+  .nav-links a{font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--cream);text-decoration:none;opacity:0.75;transition:all 0.2s;white-space:nowrap}
+  .nav-links a:hover{opacity:1;color:var(--gold)}
+  .nav-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+  .walkin-badge{display:inline-flex;align-items:center;gap:6px;font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid rgba(181,146,76,0.35);padding:7px 14px;white-space:nowrap}
+  .walkin-dot{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:blink 1.5s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+  /* ── HERO ── */
+  .hero{height:100vh;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 65% 35%,rgba(181,146,76,0.13) 0%,transparent 55%),radial-gradient(ellipse at 25% 75%,rgba(61,31,110,0.25) 0%,transparent 50%),linear-gradient(160deg,#0f1520 0%,#1a2340 55%,#0f1520 100%)}
+  .hero-rings{position:absolute;inset:0;overflow:hidden}
+  .hero-rings::before,.hero-rings::after{content:'';position:absolute;border:1px solid rgba(181,146,76,0.1);border-radius:50%;top:50%;left:50%}
+  .hero-rings::before{width:700px;height:700px;transform:translate(-50%,-50%);animation:ring-pulse 7s ease-in-out infinite}
+  .hero-rings::after{width:480px;height:480px;transform:translate(-50%,-50%);animation:ring-pulse 7s ease-in-out infinite 1.2s}
+  @keyframes ring-pulse{0%,100%{opacity:0.3;transform:translate(-50%,-50%) scale(1)}50%{opacity:0.6;transform:translate(-50%,-50%) scale(1.04)}}
+  .hero-content{text-align:center;position:relative;z-index:2;animation:fadeUp 1.2s ease forwards}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+  .hero-eyebrow{font-size:10px;font-weight:500;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:20px;display:block}
+  .hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(68px,10vw,115px);font-weight:300;line-height:0.93;color:var(--white)}
+  .hero-title em{font-style:italic;color:var(--light-gold)}
+  .hero-sub{font-size:11px;letter-spacing:5px;text-transform:uppercase;color:var(--taupe);margin:22px 0 44px}
+  .hero-cta{display:inline-flex;gap:16px;flex-wrap:wrap;justify-content:center}
+  .btn-primary{font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--dark);background:var(--gold);padding:15px 34px;text-decoration:none;transition:all 0.25s;display:inline-block}
+  .btn-primary:hover{background:var(--light-gold);transform:translateY(-2px)}
+  .btn-outline{font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--cream);border:1px solid rgba(212,180,131,0.4);padding:15px 34px;text-decoration:none;transition:all 0.25s;display:inline-block}
+  .btn-outline:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px)}
+  .hero-walkin{margin-top:26px;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--taupe)}
+  .hero-scroll{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;animation:scroll-bounce 2.2s ease-in-out infinite}
+  @keyframes scroll-bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(7px)}}
+  .hero-scroll span{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--taupe)}
+  .hero-scroll-line{width:1px;height:38px;background:linear-gradient(to bottom,var(--gold),transparent)}
+
+  /* ── SHARED ── */
+  .section-label{font-size:10px;font-weight:500;letter-spacing:4px;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:14px}
+  .section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,5vw,58px);font-weight:300;color:var(--white)}
+  .section-title em{font-style:italic;color:var(--light-gold)}
+  .section-header{text-align:center;margin-bottom:68px}
+  .divider{display:flex;align-items:center;gap:16px;padding:0 48px;max-width:1200px;margin:0 auto}
+  .divider-line{flex:1;height:1px;background:rgba(181,146,76,0.25)}
+  .divider-diamond{width:8px;height:8px;background:var(--gold);transform:rotate(45deg);flex-shrink:0}
+
+  /* ── ABOUT ── */
+  .about{padding:120px 48px;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+  .about-title{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,4vw,52px);font-weight:300;line-height:1.1;color:var(--white);margin-bottom:24px}
+  .about-title em{font-style:italic;color:var(--light-gold)}
+  .about-text{font-size:13px;line-height:1.9;color:var(--taupe);margin-bottom:18px;font-weight:300}
+  .about-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px;padding-top:36px;border-top:1px solid rgba(181,146,76,0.2)}
+  .stat-number{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:300;color:var(--gold);line-height:1;margin-bottom:4px}
+  .stat-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--taupe)}
+  .about-card{background:linear-gradient(135deg,var(--navy) 0%,rgba(26,35,64,0.5) 100%);border:1px solid rgba(181,146,76,0.2);padding:48px;position:relative;overflow:hidden}
+  .about-card::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(181,146,76,0.08) 0%,transparent 70%)}
+  .about-card-quote{font-family:'Cormorant Garamond',serif;font-size:80px;color:var(--gold);opacity:0.25;line-height:0.8;margin-bottom:12px}
+  .about-card-text{font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;font-weight:300;color:var(--cream);line-height:1.6;margin-bottom:20px}
+  .about-card-author{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+
+  /* ── REVIEWS ── */
+  .reviews{padding:80px 48px;background:var(--navy)}
+  .reviews-inner{max-width:1200px;margin:0 auto}
+  .reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:52px}
+  .review-card{background:rgba(15,21,32,0.6);border:1px solid rgba(181,146,76,0.1);padding:36px 32px;position:relative;transition:all 0.3s}
+  .review-card:hover{border-color:rgba(181,146,76,0.3);background:rgba(15,21,32,0.85);transform:translateY(-3px)}
+  .review-stars{color:var(--gold);font-size:14px;letter-spacing:2px;margin-bottom:16px}
+  .review-text{font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;font-weight:300;color:var(--cream);line-height:1.7;margin-bottom:20px}
+  .review-author{display:flex;align-items:center;gap:12px}
+  .review-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--light-gold));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--dark);flex-shrink:0}
+  .review-name{font-size:11px;font-weight:600;color:var(--cream)}
+  .review-source{font-size:9px;letter-spacing:1px;color:var(--taupe);margin-top:2px}
+  .review-quote-mark{position:absolute;top:20px;right:24px;font-family:'Cormorant Garamond',serif;font-size:60px;color:var(--gold);opacity:0.08;line-height:1}
+
+  /* ── EXPERIENCES ── */
+  .experiences{padding:100px 48px;background:linear-gradient(180deg,var(--dark) 0%,var(--navy) 60%,var(--dark) 100%)}
+  .exp-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:3px}
+  .exp-card{position:relative;padding:48px 40px;overflow:hidden;background:rgba(26,35,64,0.5);border:1px solid rgba(181,146,76,0.1);transition:all 0.35s ease}
+  .exp-card:hover{background:rgba(26,35,64,0.92);border-color:rgba(181,146,76,0.35);transform:translateY(-4px)}
+  .exp-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:0;background:var(--gold);transition:height 0.4s ease}
+  .exp-card:hover::before{height:100%}
+  .exp-card.corporate{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;background:linear-gradient(135deg,rgba(61,31,110,0.2) 0%,rgba(26,35,64,0.6) 100%);border-color:rgba(181,146,76,0.2)}
+  .exp-icon{font-size:34px;margin-bottom:18px;display:block}
+  .exp-name{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--white);margin-bottom:10px;line-height:1.1}
+  .exp-desc{font-size:12px;line-height:1.85;color:var(--taupe);font-weight:300}
+  .exp-list{margin-top:16px;display:flex;flex-direction:column;gap:9px}
+  .exp-list-item{display:flex;align-items:flex-start;gap:10px;font-size:11px;color:var(--taupe);line-height:1.5}
+  .exp-list-item::before{content:'';width:4px;height:4px;background:var(--gold);border-radius:50%;flex-shrink:0;margin-top:5px}
+  .exp-tag{display:inline-block;margin-top:16px;font-size:9px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);border:1px solid rgba(181,146,76,0.3);padding:6px 14px}
+  .exp-enquire{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--dark);background:var(--gold);padding:10px 18px;text-decoration:none;transition:background 0.2s}
+  .exp-enquire:hover{background:var(--light-gold)}
+
+  /* ── HAPPY HOUR ── */
+  .hh-section{padding:100px 48px;background:linear-gradient(180deg,var(--dark) 0%,rgba(61,31,110,0.12) 50%,var(--dark) 100%)}
+  .hh-main{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1.4fr;gap:64px;align-items:start}
+  .hh-big-title{font-family:'Cormorant Garamond',serif;font-size:clamp(52px,7vw,84px);font-weight:300;color:var(--white);line-height:0.95;margin-bottom:16px}
+  .hh-big-title em{font-style:italic;color:var(--gold)}
+  .hh-tagline{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--taupe);margin-bottom:32px}
+  .hh-time-display{display:inline-flex;align-items:center;gap:0;border:1px solid rgba(181,146,76,0.3);margin-bottom:32px}
+  .hh-time-block{padding:16px 28px;text-align:center;border-right:1px solid rgba(181,146,76,0.3)}
+  .hh-time-block:last-child{border-right:none}
+  .hh-time-num{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:300;color:var(--gold);line-height:1}
+  .hh-time-lbl{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--taupe);margin-top:4px}
+  .hh-note-italic{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:var(--taupe)}
+  .hh-drinks{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+  .drink-card{background:rgba(26,35,64,0.6);border:1px solid rgba(181,146,76,0.1);padding:24px 18px;text-align:center;position:relative;overflow:hidden;transition:all 0.3s}
+  .drink-card:hover{background:rgba(26,35,64,0.95);border-color:rgba(181,146,76,0.35);transform:translateY(-3px)}
+  .drink-card.special{background:linear-gradient(135deg,rgba(61,31,110,0.35) 0%,rgba(26,35,64,0.7) 100%);border-color:rgba(181,146,76,0.3);grid-column:span 3;display:flex;align-items:center;gap:28px;text-align:left;padding:28px 32px}
+  .drink-card::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(to right,transparent,var(--gold),transparent);transform:scaleX(0);transition:transform 0.3s}
+  .drink-card:hover::before{transform:scaleX(1)}
+  .drink-emoji{font-size:26px;margin-bottom:10px;display:block}
+  .drink-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--white);line-height:1.2}
+  .drink-desc{font-size:10px;color:var(--taupe);margin-top:4px;line-height:1.5}
+  .drink-card.special .drink-emoji{font-size:34px;margin-bottom:0;flex-shrink:0}
+  .drink-card.special .drink-name{font-size:20px}
+  .drink-special-tag{display:inline-block;margin-top:8px;font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid rgba(181,146,76,0.4);padding:4px 12px}
+
+  /* ── MENU ── */
+  .menu-section{padding:100px 48px}
+  .menu-tabs{display:flex;justify-content:center;margin-bottom:52px;border:1px solid rgba(181,146,76,0.25);width:fit-content;margin-left:auto;margin-right:auto;flex-wrap:wrap}
+  .menu-tab{font-size:10px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:var(--taupe);background:transparent;border:none;padding:13px 26px;cursor:pointer;transition:all 0.25s;border-right:1px solid rgba(181,146,76,0.25)}
+  .menu-tab:last-child{border-right:none}
+  .menu-tab:hover{color:var(--cream);background:rgba(181,146,76,0.08)}
+  .menu-tab.active{color:var(--dark);background:var(--gold)}
+  .menu-panel{display:none}
+  .menu-panel.active{display:block}
+  .suggestion-box{max-width:680px;margin:0 auto 44px;background:linear-gradient(135deg,rgba(181,146,76,0.12) 0%,rgba(181,146,76,0.04) 100%);border:1px solid rgba(181,146,76,0.35);padding:22px 32px;text-align:center}
+  .suggestion-label{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--taupe);margin-bottom:5px}
+  .suggestion-name{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;color:var(--white);margin-bottom:3px}
+  .suggestion-price{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--gold)}
+  .menu-grid{max-width:880px;margin:0 auto}
+  .menu-category{margin-bottom:44px}
+  .menu-category-title{font-size:9px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid rgba(181,146,76,0.18);display:flex;align-items:center;gap:12px}
+  .menu-category-title::after{content:'';flex:1;height:1px;background:linear-gradient(to right,rgba(181,146,76,0.18),transparent)}
+  .menu-item{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05);transition:all 0.2s}
+  .menu-item:hover{padding-left:8px;padding-right:8px;margin:0 -8px;background:rgba(181,146,76,0.04)}
+  .menu-item:last-child{border-bottom:none}
+  .menu-item-name{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--white)}
+  .menu-item-en{font-size:11px;color:var(--taupe);font-style:italic;margin-top:2px;font-family:'Cormorant Garamond',serif}
+  .menu-item-desc{font-size:10px;color:rgba(158,142,120,0.65);margin-top:2px}
+  .menu-item-price{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:var(--gold);white-space:nowrap;margin-left:20px}
+  .menu-item-price::after{content:'€';font-size:13px;vertical-align:super;margin-left:1px}
+
+  /* ── INSTAGRAM ── */
+  .instagram-section{padding:100px 48px}
+  .insta-grid{max-width:1200px;margin:40px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+  .insta-card{aspect-ratio:1;position:relative;overflow:hidden;background:var(--navy);cursor:pointer}
+  .insta-bg{position:absolute;inset:0;transition:transform 0.4s ease}
+  .insta-card:hover .insta-bg{transform:scale(1.08)}
+  .insta-overlay{position:absolute;inset:0;background:rgba(15,21,32,0);transition:background 0.3s ease;display:flex;align-items:center;justify-content:center}
+  .insta-card:hover .insta-overlay{background:rgba(15,21,32,0.65)}
+  .insta-icon{font-size:28px;opacity:0;transition:opacity 0.3s}
+  .insta-card:hover .insta-icon{opacity:1}
+  .insta-bg-1{background:linear-gradient(135deg,#1a2340,#2d3f70)}.insta-bg-2{background:linear-gradient(135deg,#2a1500,#5a3010)}.insta-bg-3{background:linear-gradient(135deg,#1a0a30,#4a1a70)}.insta-bg-4{background:linear-gradient(135deg,#0a1a10,#1a4020)}.insta-bg-5{background:linear-gradient(135deg,#1a1500,#4a3800)}.insta-bg-6{background:linear-gradient(135deg,#200a10,#601020)}.insta-bg-7{background:linear-gradient(135deg,#0a1020,#203060)}.insta-bg-8{background:linear-gradient(135deg,#1a0a00,#503000)}
+  .insta-label{position:absolute;bottom:0;left:0;right:0;padding:16px;background:linear-gradient(to top,rgba(15,21,32,0.75),transparent);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:rgba(255,255,255,0.75);transform:translateY(100%);transition:transform 0.3s}
+  .insta-card:hover .insta-label{transform:translateY(0)}
+  .insta-handle{display:inline-flex;align-items:center;gap:10px;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;color:var(--cream);text-decoration:none;border-bottom:1px solid rgba(181,146,76,0.4);padding-bottom:4px;transition:color 0.2s}
+  .insta-handle:hover{color:var(--gold)}
+
+  /* ── INFO / MAP ── */
+  .info-section{padding:100px 48px;background:var(--navy);position:relative;overflow:hidden}
+  .info-section::before{content:'';position:absolute;top:-80px;right:-80px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(181,146,76,0.07) 0%,transparent 70%)}
+  .info-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:56px}
+  .info-block-title{font-size:9px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:22px;padding-bottom:10px;border-bottom:1px solid rgba(181,146,76,0.2)}
+  .hours-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px}
+  .hours-day{color:var(--taupe);font-weight:300}
+  .hours-time{color:var(--cream);font-weight:500}
+  .hours-time.closed{color:rgba(158,142,120,0.35);font-style:italic}
+  .contact-item{display:flex;flex-direction:column;gap:3px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,0.05)}
+  .contact-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+  .contact-value{font-size:13px;color:var(--cream);font-weight:300;text-decoration:none;transition:color 0.2s}
+  .contact-value:hover{color:var(--gold)}
+  .wa-contact-btn{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#fff;background:#25d366;padding:11px 20px;text-decoration:none;transition:background 0.2s;border-radius:3px}
+  .wa-contact-btn:hover{background:#1ebe5d}
+  .wa-contact-btn svg{width:16px;height:16px;fill:#fff;flex-shrink:0}
+  .map-wrap{margin-top:14px;border:1px solid rgba(181,146,76,0.15);overflow:hidden;height:220px;position:relative}
+  .map-wrap iframe{width:100%;height:100%;border:0;filter:grayscale(80%) invert(5%) sepia(20%)}
+  .map-placeholder-note{text-align:center;padding:24px;background:rgba(15,21,32,0.6);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+  .map-pin-icon{font-size:28px}
+  .map-placeholder-text{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--taupe)}
+  .map-open-link{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(181,146,76,0.3);padding-bottom:2px;margin-top:4px}
+  .map-open-link:hover{color:var(--light-gold)}
+  .hh-note{margin-top:20px;padding:14px;background:rgba(181,146,76,0.08);border-left:2px solid var(--gold)}
+  .hh-note-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+  .hh-note-value{font-size:13px;color:var(--cream)}
+
+  /* ── FOOTER ── */
+  footer{background:var(--dark);border-top:1px solid rgba(181,146,76,0.15);padding:52px 48px;text-align:center}
+  .footer-logo{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:var(--white);margin-bottom:6px}
+  .footer-logo span{color:var(--gold)}
+  .footer-tagline{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--taupe);margin-bottom:28px}
+  .gold-rule{width:40px;height:1px;background:var(--gold);margin:0 auto 28px}
+  .footer-links{display:flex;justify-content:center;gap:28px;list-style:none;margin-bottom:28px;flex-wrap:wrap}
+  .footer-links a{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--taupe);text-decoration:none;transition:color 0.2s}
+  .footer-links a:hover{color:var(--gold)}
+  .footer-social{display:flex;justify-content:center;gap:16px;margin-bottom:28px}
+  .footer-social a{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid rgba(181,146,76,0.25);color:var(--taupe);text-decoration:none;transition:all 0.2s;font-size:14px}
+  .footer-social a:hover{border-color:var(--gold);color:var(--gold)}
+  .footer-copy{font-size:10px;color:rgba(158,142,120,0.4);letter-spacing:1px}
+
+  /* ── REVEAL ── */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity 0.7s ease,transform 0.7s ease}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+
+  /* ── LANG ── */
+  [data-lang]{display:none}
+  .lang-pt [data-lang="pt"]{display:block}
+  .lang-en [data-lang="en"]{display:block}
+
+  /* ── MOBILE ── */
+  @media(max-width:900px){
+    nav{padding:16px 20px;flex-wrap:wrap} nav.scrolled{padding:10px 20px}
+    .nav-links{display:none}
+    .about{grid-template-columns:1fr;gap:40px;padding:80px 24px}
+    .experiences,.hh-section,.menu-section,.instagram-section{padding:80px 24px}
+    .exp-grid{grid-template-columns:1fr}
+    .exp-card.corporate{grid-column:span 1;grid-template-columns:1fr}
+    .hh-main{grid-template-columns:1fr;gap:40px}
+    .hh-drinks{grid-template-columns:1fr 1fr}
+    .drink-card.special{grid-column:span 2;flex-direction:column;text-align:center}
+    .info-grid{grid-template-columns:1fr;gap:40px}
+    .info-section{padding:80px 24px}
+    .reviews{padding:60px 24px}
+    .reviews-grid{grid-template-columns:1fr}
+    .insta-grid{grid-template-columns:repeat(2,1fr)}
+    footer{padding:40px 24px}
+    .divider{padding:0 24px}
+    .lang-switcher{display:none}
+    .wa-float{padding:12px 16px;font-size:0}
+    .wa-float svg{width:22px;height:22px}
+    .hh-popup{left:16px;bottom:16px;max-width:260px}
+  }
+</style>
+</head>
+<body class="lang-pt" id="body-root">
+
+<!-- HAPPY HOUR POPUP -->
+<div class="hh-popup" id="hhPopup">
+  <button class="hh-popup-close" onclick="closePopup()">✕</button>
+  <div class="hh-popup-label"><span class="hh-popup-dot"></span><span class="pp-label-text">Happy Hour</span></div>
+  <div class="hh-popup-title pp-title-text">Hoje das 18h às 20h!</div>
+  <div class="hh-popup-sub pp-sub-text">Imperial · Vinho · Gin Tónico · Spritz<br>2 cocktails pelo preço de 1</div>
+  <a href="#happyhour" class="hh-popup-btn pp-btn-text" onclick="closePopup()">Ver mais</a>
+</div>
+
+<!-- WHATSAPP FLOAT -->
+<a href="https://wa.me/351913555309?text=Olá!%20Gostaria%20de%20saber%20mais%20sobre%20o%20Oporto%20Tavern." target="_blank" class="wa-float" id="waFloat">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  <span class="wa-text">WhatsApp</span>
+</a>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Oporto <span>Tavern</span></a>
+  <ul class="nav-links">
+    <li><a href="#about" class="nav-about">O Bar</a></li>
+    <li><a href="#experiences" class="nav-exp">Experiências</a></li>
+    <li><a href="#happyhour">Happy Hour</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#info" class="nav-contact">Contacto</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('pt')">PT</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+    </div>
+    <div class="walkin-badge"><div class="walkin-dot"></div><span class="nav-walkin">Walk-ins Welcome</span></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-rings"></div>
+  <div class="hero-content">
+    <span class="hero-eyebrow">Wine & Cocktail Bar · Vilamoura</span>
+    <h1 class="hero-title">Oporto<br><em>Tavern</em></h1>
+    <p class="hero-sub">Tapas · Petiscos · Cocktails · Vinhos</p>
+    <div class="hero-cta">
+      <a href="#menu" class="btn-primary hero-btn-menu">Ver Menu</a>
+      <a href="#happyhour" class="btn-outline">Happy Hour 18–20h</a>
+    </div>
+    <p class="hero-walkin hero-walkin-text">Sem reservas · Entra e senta à vontade</p>
+  </div>
+  <div class="hero-scroll"><div class="hero-scroll-line"></div><span>Scroll</span></div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="reveal">
+    <span class="section-label about-label">A Nossa História</span>
+    <h2 class="about-title about-title-text">Um bar com<br><em>alma portuguesa</em></h2>
+    <p class="about-text" data-lang="pt">No coração de Vilamoura, o Oporto Tavern é um wine & cocktail bar que celebra a riqueza da gastronomia e cultura de bebidas portuguesa com um toque contemporâneo.</p>
+    <p class="about-text" data-lang="en">In the heart of Vilamoura, Oporto Tavern is a wine & cocktail bar celebrating the richness of Portuguese food and drink culture with a contemporary twist.</p>
+    <p class="about-text" data-lang="pt">Não precisas de reserva — chega, escolhe uma mesa, e deixa-te levar pelos petiscos, vinhos e cocktails de autor. Um espaço informal com alma, onde qualquer noite pode tornar-se memorável.</p>
+    <p class="about-text" data-lang="en">No reservation needed — just walk in, pick a seat, and let yourself be guided by our petiscos, wines and signature cocktails. An informal space with soul, where any night can become unforgettable.</p>
+    <div class="about-stats">
+      <div><div class="stat-number">50+</div><div class="stat-label about-stat-wines">Vinhos</div></div>
+      <div><div class="stat-number">4</div><div class="stat-label about-stat-exp">Experiências</div></div>
+      <div><div class="stat-number">∞</div><div class="stat-label about-stat-mem">Memórias</div></div>
+    </div>
+  </div>
+  <div class="about-card reveal">
+    <div class="about-card-quote">"</div>
+    <p class="about-card-text" data-lang="pt">Experiências únicas para todos os gostos — cocktails, gin, vinhos e muito mais.</p>
+    <p class="about-card-text" data-lang="en">Unique experiences for every taste — cocktails, gin, wines and so much more.</p>
+    <span class="about-card-author">— Oporto Tavern, Vilamoura</span>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews" id="reviews">
+  <div class="reviews-inner">
+    <div class="section-header reveal">
+      <span class="section-label reviews-label">O Que Dizem de Nós</span>
+      <h2 class="section-title reviews-title">Experiências <em>Reais</em></h2>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card reveal">
+        <div class="review-quote-mark">"</div>
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text rv1-text">"Experiência de cocktail incrível! O bartender é um artista e o espaço tem um ambiente único. Voltámos no dia seguinte."</p>
+        <div class="review-author">
+          <div class="review-avatar">MF</div>
+          <div><div class="review-name">Maria F.</div><div class="review-source rv-source">Google · Vilamoura</div></div>
+        </div>
+      </div>
+      <div class="review-card reveal">
+        <div class="review-quote-mark">"</div>
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text rv2-text">"The gin tasting was absolutely superb. The staff really know their products and made us feel so welcome. Best bar in Vilamoura!"</p>
+        <div class="review-author">
+          <div class="review-avatar">JT</div>
+          <div><div class="review-name">James T.</div><div class="review-source rv-source">Google · United Kingdom</div></div>
+        </div>
+      </div>
+      <div class="review-card reveal">
+        <div class="review-quote-mark">"</div>
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text rv3-text">"O Happy Hour é fantástico, 2 cocktails pelo preço de 1 é imperdível! Petiscos deliciosos e ambiente muito acolhedor."</p>
+        <div class="review-author">
+          <div class="review-avatar">RS</div>
+          <div><div class="review-name">Ricardo S.</div><div class="review-source rv-source">Google · Lisboa</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider reveal"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+
+<!-- EXPERIENCES -->
+<section class="experiences" id="experiences">
+  <div class="section-header reveal">
+    <span class="section-label exp-label">Experiências</span>
+    <h2 class="section-title exp-title">As Nossas <em>Experiências</em></h2>
+  </div>
+  <div class="exp-grid">
+
+    <div class="exp-card reveal">
+      <span class="exp-icon">🥃</span>
+      <div class="exp-name exp-cocktail-name">Experiência de Cocktail</div>
+      <p class="exp-desc" data-lang="pt">Aprenda a criar 3 cocktails exclusivos, guiado passo a passo com técnicas e ferramentas profissionais. Explore a arte da mixologia e liberte a sua criatividade ao desenhar o seu próprio cocktail único.</p>
+      <p class="exp-desc" data-lang="en">Learn to create 3 exclusive cocktails, guided step by step with professional techniques and tools. Explore the art of mixology and design your own unique signature drink.</p>
+      <span class="exp-tag exp-cocktail-tag">Mixologia · Aprenda & Crie</span><br>
+      <a href="https://wa.me/351913555309?text=Olá!%20Gostaria%20de%20saber%20mais%20sobre%20a%20Experiência%20de%20Cocktail." target="_blank" class="exp-enquire exp-enquire-text">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        <span class="exp-enquire-label">Saber mais</span>
+      </a>
+    </div>
+
+    <div class="exp-card reveal">
+      <span class="exp-icon">🌿</span>
+      <div class="exp-name exp-gin-name">Degustação de Gin</div>
+      <p class="exp-desc" data-lang="pt">Uma jornada guiada pela criação de gin tónica, apresentando gins nacionais e internacionais. Descubra combinações perfeitas e perfis de sabor únicos.</p>
+      <p class="exp-desc" data-lang="en">A guided journey through gin & tonic creation, featuring national and international gins. Discover perfect pairings and unique flavour profiles.</p>
+      <span class="exp-tag exp-gin-tag">Gins Nacionais & Internacionais</span><br>
+      <a href="https://wa.me/351913555309?text=Olá!%20Gostaria%20de%20saber%20mais%20sobre%20a%20Degustação%20de%20Gin." target="_blank" class="exp-enquire exp-enquire-text">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        <span class="exp-enquire-label">Saber mais</span>
+      </a>
+    </div>
+
+    <div class="exp-card reveal">
+      <span class="exp-icon">🍷</span>
+      <div class="exp-name exp-wine-name">Degustação de Vinhos & Tapas</div>
+      <p class="exp-desc" data-lang="pt">Desfrute de uma experiência harmoniosa de vinhos e tapas gourmet, com combinações cuidadosamente selecionadas que celebram a riqueza dos vinhos portugueses e internacionais.</p>
+      <p class="exp-desc" data-lang="en">Enjoy a harmonious pairing of wines and gourmet tapas, with carefully selected combinations celebrating Portuguese and international wines.</p>
+      <div class="exp-list">
+        <div class="exp-list-item exp-wine-opt1">4 Vinhos · opção standard</div>
+        <div class="exp-list-item exp-wine-opt2">4 Vinhos Premium · experiência de topo</div>
+      </div>
+      <a href="https://wa.me/351913555309?text=Olá!%20Gostaria%20de%20saber%20mais%20sobre%20a%20Degustação%20de%20Vinhos%20e%20Tapas." target="_blank" class="exp-enquire exp-enquire-text">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        <span class="exp-enquire-label">Saber mais</span>
+      </a>
+    </div>
+
+    <div class="exp-card reveal">
+      <span class="exp-icon">🍇</span>
+      <div class="exp-name exp-port-name">Degustação de Vinho do Porto</div>
+      <p class="exp-desc" data-lang="pt">Mergulhe na icónica bebida de Portugal com opções para todos os gostos. Uma verdadeira celebração da rica cultura de bebidas portuguesa.</p>
+      <p class="exp-desc" data-lang="en">Dive into Portugal's most iconic drink with options for every palate. A true celebration of Portugal's rich drinking culture.</p>
+      <div class="exp-list">
+        <div class="exp-list-item exp-port-opt1">Portos Standard — Ruby, Tawny, Branco Seco</div>
+        <div class="exp-list-item exp-port-opt2">Portos Antigos — raridades e colheitas especiais</div>
+      </div>
+      <a href="https://wa.me/351913555309?text=Olá!%20Gostaria%20de%20saber%20mais%20sobre%20a%20Degustação%20de%20Vinho%20do%20Porto." target="_blank" class="exp-enquire exp-enquire-text">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        <span class="exp-enquire-label">Saber mais</span>
+      </a>
+    </div>
+
+    <div class="exp-card corporate reveal">
+      <div>
+        <span class="exp-icon">🤝</span>
+        <div class="exp-name exp-corp-name">Eventos Corporativos</div>
+        <p class="exp-desc" data-lang="pt">O Oporto Tavern disponibiliza o seu espaço para eventos de empresa em Vilamoura — desde team buildings a welcome drinks e jantares de negócios num ambiente distinto.</p>
+        <p class="exp-desc" data-lang="en">Oporto Tavern offers its space for corporate events in Vilamoura — from team buildings to welcome drinks and business dinners in a unique setting.</p>
+        <a href="https://wa.me/351913555309?text=Olá!%20Gostaria%20de%20marcar%20um%20evento%20corporativo%20no%20Oporto%20Tavern." target="_blank" class="exp-enquire exp-enquire-text" style="margin-top:20px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          <span class="exp-corp-enquire-label">Pedir orçamento pelo WhatsApp</span>
+        </a>
+      </div>
+      <div>
+        <div class="exp-list" style="margin-top:0">
+          <div class="exp-list-item exp-corp-1">Team Building & Corporate Dinners</div>
+          <div class="exp-list-item exp-corp-2">Welcome Drinks & Networking Events</div>
+          <div class="exp-list-item exp-corp-3">Celebrações de empresa e fim de ano</div>
+          <div class="exp-list-item exp-corp-4">Experiências de degustação para grupos</div>
+          <div class="exp-list-item exp-corp-5">Menu e carta de bebidas personalizada</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider reveal"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+
+<!-- HAPPY HOUR -->
+<section class="hh-section" id="happyhour">
+  <div class="section-header reveal">
+    <span class="section-label hh-label">Todas as noites</span>
+    <h2 class="section-title hh-title-text">Happy <em>Hour</em></h2>
+  </div>
+  <div class="hh-main">
+    <div class="reveal">
+      <div class="hh-big-title">18h às<br><em>20h</em></div>
+      <p class="hh-tagline hh-tagline-text">Todos os dias · Drinks com desconto</p>
+      <div class="hh-time-display">
+        <div class="hh-time-block"><div class="hh-time-num">18h</div><div class="hh-time-lbl hh-start-lbl">Início</div></div>
+        <div class="hh-time-block"><div class="hh-time-num">20h</div><div class="hh-time-lbl hh-end-lbl">Fim</div></div>
+      </div>
+      <p class="hh-note-italic hh-note-text">Aparece antes das 20h e aproveita</p>
+    </div>
+    <div class="hh-drinks reveal">
+      <div class="drink-card"><span class="drink-emoji">🍺</span><div class="drink-name">Imperial</div><div class="drink-desc hh-imperial-desc">Cerveja fresca a preço especial</div></div>
+      <div class="drink-card"><span class="drink-emoji">🍻</span><div class="drink-name">Caneca</div><div class="drink-desc hh-caneca-desc">Para os que querem mais</div></div>
+      <div class="drink-card"><span class="drink-emoji">🍷</span><div class="drink-name hh-wine-name">Copo de Vinho</div><div class="drink-desc hh-wine-desc">Tinto, branco ou rosé</div></div>
+      <div class="drink-card"><span class="drink-emoji">🌿</span><div class="drink-name">Gin Tónico</div><div class="drink-desc hh-gin-desc">Clássico e refrescante</div></div>
+      <div class="drink-card"><span class="drink-emoji">🍊</span><div class="drink-name">Spritz</div><div class="drink-desc hh-spritz-desc">Aperol, Campari ou Hugo</div></div>
+      <div class="drink-card special">
+        <span class="drink-emoji">🥂</span>
+        <div>
+          <div class="drink-name hh-special-name">2 Cocktails Clássicos pelo preço de 1</div>
+          <div class="drink-desc hh-special-desc">Mojito, Cosmopolitan, Daiquiri, Negroni e mais. Válido das 18h às 20h.</div>
+          <span class="drink-special-tag hh-special-tag">⭐ Oferta Especial</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider reveal"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+
+<!-- MENU -->
+<section class="menu-section" id="menu">
+  <div class="section-header reveal">
+    <span class="section-label menu-label">Tapas e Petiscos</span>
+    <h2 class="section-title menu-title">O Nosso <em>Menu</em></h2>
+  </div>
+  <div class="menu-tabs reveal">
+    <button class="menu-tab active" onclick="switchTab('petiscos')">Petiscos</button>
+    <button class="menu-tab" onclick="switchTab('tabuas')">Tábuas</button>
+    <button class="menu-tab" onclick="switchTab('snacks')">Tapas & Snacks</button>
+  </div>
+  <div class="menu-panel active" id="tab-petiscos">
+    <div class="suggestion-box reveal">
+      <div class="suggestion-label menu-suggestion-label">Sugestão da Taberna</div>
+      <div class="suggestion-name menu-suggestion-name">Petisco do Dia + Copo de Vinho da Semana</div>
+      <div class="suggestion-price">14</div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-category reveal">
+        <div class="menu-category-title menu-cat-classicos">Clássicos Portugueses</div>
+        <div class="menu-item"><div><div class="menu-item-name">Asinhas de Frango</div><div class="menu-item-en">Chicken Wings</div></div><div class="menu-item-price">10</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Rojões à moda do "Oporto"</div><div class="menu-item-en">Oporto-style Pork Bites</div></div><div class="menu-item-price">12</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Chouriça de Porco Preto Assada</div><div class="menu-item-en">Roasted Black Pork Sausage</div></div><div class="menu-item-price">11</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Prato de Presunto</div><div class="menu-item-en">Cured Ham Platter</div></div><div class="menu-item-price">12.50</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Queijo da Serra c/ Mel</div><div class="menu-item-en">Serra Cheese with Honey</div></div><div class="menu-item-price">10</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="menu-panel" id="tab-tabuas">
+    <div class="menu-grid">
+      <div class="menu-category reveal">
+        <div class="menu-category-title menu-cat-tabuas">Tábuas / Boards</div>
+        <div class="menu-item"><div><div class="menu-item-name">Tábua de Queijos</div><div class="menu-item-en">Cheese Board</div><div class="menu-item-desc">Meia cura cabra e ovelha, queijo regional apimentado</div></div><div class="menu-item-price">14.50</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Tábua de Enchidos</div><div class="menu-item-en">Charcuterie Board</div><div class="menu-item-desc">Chouriço de porco preto, presunto laminado, paiola</div></div><div class="menu-item-price">18</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Tábua Serrana</div><div class="menu-item-en">Serrana Board</div><div class="menu-item-desc">Enchidos + queijos regionais — a experiência completa</div></div><div class="menu-item-price">26</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="menu-panel" id="tab-snacks">
+    <div class="menu-grid">
+      <div class="menu-category reveal">
+        <div class="menu-category-title">Tapas & Snacks</div>
+        <div class="menu-item"><div><div class="menu-item-name">Batatas Bravas</div><div class="menu-item-en">Patatas Bravas</div></div><div class="menu-item-price">8.50</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Nachos c/ Guacamole e Salsa</div><div class="menu-item-en">Nachos with Guacamole & Salsa</div></div><div class="menu-item-price">12</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Hummus c/ Pita e Legumes</div><div class="menu-item-en">Hummus with Pita & Veggies</div></div><div class="menu-item-price">9</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Tostas de Alho e Queijo</div><div class="menu-item-en">Garlic Cheese Toasts</div></div><div class="menu-item-price">8.50</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Croquetes e Rissóis</div><div class="menu-item-en">Croquettes & Rissoles</div></div><div class="menu-item-price">10</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Wraps de Frango Caesar</div><div class="menu-item-en">Chicken Caesar Wraps</div></div><div class="menu-item-price">13.50</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTAGRAM -->
+<section class="instagram-section" id="instagram">
+  <div class="section-header reveal">
+    <span class="section-label insta-label">Segue-nos</span>
+    <h2 class="section-title insta-title">No <em>Instagram</em></h2>
+  </div>
+  <div class="insta-grid reveal">
+    <div class="insta-card"><div class="insta-bg insta-bg-1"></div><div class="insta-overlay"><div class="insta-icon">🥃</div></div><div class="insta-label insta-l1">Experiência de Cocktail</div></div>
+    <div class="insta-card"><div class="insta-bg insta-bg-2"></div><div class="insta-overlay"><div class="insta-icon">🌿</div></div><div class="insta-label insta-l2">Degustação de Gin</div></div>
+    <div class="insta-card"><div class="insta-bg insta-bg-3"></div><div class="insta-overlay"><div class="insta-icon">🍷</div></div><div class="insta-label insta-l3">Vinhos & Tapas</div></div>
+    <div class="insta-card"><div class="insta-bg insta-bg-4"></div><div class="insta-overlay"><div class="insta-icon">🍇</div></div><div class="insta-label insta-l4">Vinho do Porto</div></div>
+    <div class="insta-card"><div class="insta-bg insta-bg-5"></div><div class="insta-overlay"><div class="insta-icon">⚡</div></div><div class="insta-label insta-l5">Happy Hour</div></div>
+    <div class="insta-card"><div class="insta-bg insta-bg-6"></div><div class="insta-overlay"><div class="insta-icon">🎉</div></div><div class="insta-label insta-l6">Evento Corporativo</div></div>
+    <div class="insta-card"><div class="insta-bg insta-bg-7"></div><div class="insta-overlay"><div class="insta-icon">🟣</div></div><div class="insta-label insta-l7">Ambiente Único</div></div>
+    <div class="insta-card"><div class="insta-bg insta-bg-8"></div><div class="insta-overlay"><div class="insta-icon">🧀</div></div><div class="insta-label insta-l8">Tábua Serrana</div></div>
+  </div>
+  <div class="reveal" style="text-align:center;margin-top:36px">
+    <a href="https://instagram.com/oportotavernwinebar" target="_blank" class="insta-handle">@oportotavernwinebar →</a>
+    <p class="insta-follow-text" style="margin-top:12px;font-size:11px;color:var(--taupe);letter-spacing:1px">Segue-nos para ficares a par das novidades, promoções e eventos</p>
+  </div>
+</section>
+
+<!-- INFO -->
+<section class="info-section" id="info">
+  <div class="info-grid">
+    <div class="reveal">
+      <div class="info-block-title hours-title">Horário</div>
+      <div class="hours-row"><span class="hours-day hours-dom">Domingo</span><span class="hours-time closed hours-dom-time">Fechado</span></div>
+      <div class="hours-row"><span class="hours-day hours-seg">Segunda — Quinta</span><span class="hours-time">17h — 02h</span></div>
+      <div class="hours-row"><span class="hours-day hours-sex">Sexta & Sábado</span><span class="hours-time">18h — 02h</span></div>
+      <div class="hh-note">
+        <div class="hh-note-label hh-note-label-text">Happy Hour</div>
+        <div class="hh-note-value hh-note-val">Todos os dias · 18h às 20h</div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="info-block-title contact-title">Contacto</div>
+      <div class="contact-item"><span class="contact-label">Telefone / Phone</span><a href="tel:+351913555309" class="contact-value">+351 913 555 309</a></div>
+      <div class="contact-item"><span class="contact-label">Email</span><a href="mailto:oportotavernbar@gmail.com" class="contact-value">oportotavernbar@gmail.com</a></div>
+      <div class="contact-item"><span class="contact-label">Instagram</span><a href="https://instagram.com/oportotavernwinebar" target="_blank" class="contact-value">@oportotavernwinebar</a></div>
+      <div class="contact-item"><span class="contact-label contact-reservations-label">Reservas / Reservations</span><span class="contact-value" style="color:var(--gold)">Sem reservas · Walk-in only 🚪</span></div>
+      <a href="https://wa.me/351913555309?text=Olá!%20Gostaria%20de%20saber%20mais%20sobre%20o%20Oporto%20Tavern." target="_blank" class="wa-contact-btn">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        <span class="wa-contact-label">Fala connosco no WhatsApp</span>
+      </a>
+    </div>
+    <div class="reveal">
+      <div class="info-block-title location-title">Localização</div>
+      <div class="contact-item">
+        <span class="contact-label">Morada / Address</span>
+        <!-- ⚠️ SUBSTITUIR pela morada real quando disponível -->
+        <span class="contact-value">Vilamoura, Algarve, Portugal</span>
+      </div>
+      <!-- ⚠️ SUBSTITUIR o src do iframe pelo embed link do Google Maps quando tiveres a morada -->
+      <div class="map-wrap">
+        <div class="map-placeholder-note">
+          <div class="map-pin-icon">📍</div>
+          <div class="map-placeholder-text">Vilamoura · Algarve</div>
+          <a href="https://maps.google.com/?q=Oporto+Tavern+Vilamoura" target="_blank" class="map-open-link map-open-text">Abrir no Google Maps →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Oporto <span>Tavern</span></div>
+  <div class="footer-tagline">Wine & Cocktail Bar · Vilamoura</div>
+  <div class="gold-rule"></div>
+  <div class="footer-social">
+    <a href="https://instagram.com/oportotavernwinebar" target="_blank" title="Instagram">📸</a>
+    <a href="https://wa.me/351913555309" target="_blank" title="WhatsApp">💬</a>
+    <a href="mailto:oportotavernbar@gmail.com" title="Email">✉️</a>
+  </div>
+  <ul class="footer-links">
+    <li><a href="#about" class="footer-about">O Bar</a></li>
+    <li><a href="#experiences" class="footer-exp">Experiências</a></li>
+    <li><a href="#happyhour">Happy Hour</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#instagram">Instagram</a></li>
+    <li><a href="#info" class="footer-contact">Contacto</a></li>
+  </ul>
+  <p class="footer-copy footer-copy-text">© 2026 Oporto Tavern · IVA incluído à taxa em vigor · Consulte para informação sobre alergénios</p>
+</footer>
+
+<script>
+  // NAV SCROLL
+  const navbar=document.getElementById('navbar');
+  window.addEventListener('scroll',()=>navbar.classList.toggle('scrolled',window.scrollY>60));
+
+  // REVEAL
+  const revealObs=new IntersectionObserver((entries)=>{
+    entries.forEach((entry,i)=>{
+      if(entry.isIntersecting){
+        setTimeout(()=>entry.target.classList.add('visible'),i*70);
+        revealObs.unobserve(entry.target);
+      }
+    });
+  },{threshold:0.1});
+  document.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el));
+
+  // MENU TABS
+  function switchTab(tab){
+    document.querySelectorAll('.menu-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.menu-panel').forEach(p=>p.classList.remove('active'));
+    document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+    document.getElementById('tab-'+tab).classList.add('active');
+  }
+
+  // HH POPUP
+  function closePopup(){
+    document.getElementById('hhPopup').classList.remove('show');
+    sessionStorage.setItem('hhClosed','1');
+  }
+  setTimeout(()=>{
+    if(!sessionStorage.getItem('hhClosed')){
+      document.getElementById('hhPopup').classList.add('show');
+    }
+  },5000);
+
+  // LANG
+  const T={
+    pt:{
+      '.nav-about':'O Bar','.nav-exp':'Experiências','.nav-contact':'Contacto',
+      '.hero-btn-menu':'Ver Menu','.hero-walkin-text':'Sem reservas · Entra e senta à vontade',
+      '.about-label':'A Nossa História','.about-stat-wines':'Vinhos','.about-stat-exp':'Experiências','.about-stat-mem':'Memórias',
+      '.reviews-label':'O Que Dizem de Nós','.rv1-text':'"Experiência de cocktail incrível! O bartender é um artista e o espaço tem um ambiente único. Voltámos no dia seguinte."',
+      '.rv2-text':'"The gin tasting was absolutely superb. The staff really know their products and made us feel so welcome. Best bar in Vilamoura!"',
+      '.rv3-text':'"O Happy Hour é fantástico, 2 cocktails pelo preço de 1 é imperdível! Petiscos deliciosos e ambiente muito acolhedor."',
+      '.rv-source':'Google · Vilamoura',
+      '.exp-label':'Experiências','.exp-cocktail-name':'Experiência de Cocktail','.exp-cocktail-tag':'Mixologia · Aprenda & Crie','.exp-enquire-label':'Saber mais',
+      '.exp-gin-name':'Degustação de Gin','.exp-gin-tag':'Gins Nacionais & Internacionais',
+      '.exp-wine-name':'Degustação de Vinhos & Tapas','.exp-wine-opt1':'4 Vinhos · opção standard','.exp-wine-opt2':'4 Vinhos Premium · experiência de topo',
+      '.exp-port-name':'Degustação de Vinho do Porto','.exp-port-opt1':'Portos Standard — Ruby, Tawny, Branco Seco','.exp-port-opt2':'Portos Antigos — raridades e colheitas especiais',
+      '.exp-corp-name':'Eventos Corporativos','.exp-corp-1':'Team Building & Corporate Dinners','.exp-corp-2':'Welcome Drinks & Networking Events',
+      '.exp-corp-3':'Celebrações de empresa e fim de ano','.exp-corp-4':'Experiências de degustação para grupos','.exp-corp-5':'Menu e carta de bebidas personalizada',
+      '.exp-corp-enquire-label':'Pedir orçamento pelo WhatsApp',
+      '.hh-label':'Todas as noites','.hh-tagline-text':'Todos os dias · Drinks com desconto','.hh-start-lbl':'Início','.hh-end-lbl':'Fim',
+      '.hh-note-text':'Aparece antes das 20h e aproveita','.hh-imperial-desc':'Cerveja fresca a preço especial','.hh-caneca-desc':'Para os que querem mais',
+      '.hh-wine-name':'Copo de Vinho','.hh-wine-desc':'Tinto, branco ou rosé','.hh-gin-desc':'Clássico e refrescante','.hh-spritz-desc':'Aperol, Campari ou Hugo',
+      '.hh-special-name':'2 Cocktails Clássicos pelo preço de 1','.hh-special-desc':'Mojito, Cosmopolitan, Daiquiri, Negroni e mais. Válido das 18h às 20h.','.hh-special-tag':'⭐ Oferta Especial',
+      '.menu-label':'Tapas e Petiscos','.menu-suggestion-label':'Sugestão da Taberna','.menu-suggestion-name':'Petisco do Dia + Copo de Vinho da Semana',
+      '.menu-cat-classicos':'Clássicos Portugueses','.menu-cat-tabuas':'Tábuas / Boards',
+      '.insta-label':'Segue-nos','.insta-l1':'Experiência de Cocktail','.insta-l2':'Degustação de Gin','.insta-l3':'Vinhos & Tapas','.insta-l4':'Vinho do Porto',
+      '.insta-l5':'Happy Hour','.insta-l6':'Evento Corporativo','.insta-l7':'Ambiente Único','.insta-l8':'Tábua Serrana',
+      '.insta-follow-text':'Segue-nos para ficares a par das novidades, promoções e eventos',
+      '.hours-title':'Horário','.hours-dom':'Domingo','.hours-dom-time':'Fechado','.hours-seg':'Segunda — Quinta','.hours-sex':'Sexta & Sábado',
+      '.hh-note-label-text':'Happy Hour','.hh-note-val':'Todos os dias · 18h às 20h',
+      '.contact-title':'Contacto','.contact-reservations-label':'Reservas','.location-title':'Localização',
+      '.wa-contact-label':'Fala connosco no WhatsApp','.wa-text':'WhatsApp','.map-open-text':'Abrir no Google Maps →',
+      '.footer-about':'O Bar','.footer-exp':'Experiências','.footer-contact':'Contacto',
+      '.footer-copy-text':'© 2026 Oporto Tavern · IVA incluído à taxa em vigor · Consulte para informação sobre alergénios',
+      '.pp-label-text':'Happy Hour','.pp-title-text':'Hoje das 18h às 20h!','.pp-sub-text':'Imperial · Vinho · Gin Tónico · Spritz\n2 cocktails pelo preço de 1','.pp-btn-text':'Ver mais',
+    },
+    en:{
+      '.nav-about':'The Bar','.nav-exp':'Experiences','.nav-contact':'Contact',
+      '.hero-btn-menu':'View Menu','.hero-walkin-text':'No reservations · Just walk in',
+      '.about-label':'Our Story','.about-stat-wines':'Wines','.about-stat-exp':'Experiences','.about-stat-mem':'Memories',
+      '.reviews-label':'What People Say','.rv1-text':'"Incredible cocktail experience! The bartender is an artist and the space has a unique vibe. We came back the next day."',
+      '.rv2-text':'"The gin tasting was absolutely superb. The staff really know their products and made us feel so welcome. Best bar in Vilamoura!"',
+      '.rv3-text':'"The Happy Hour is fantastic — 2 cocktails for the price of 1 is unmissable! Delicious petiscos and a really welcoming atmosphere."',
+      '.rv-source':'Google',
+      '.exp-label':'Experiences','.exp-cocktail-name':'Cocktail Experience','.exp-cocktail-tag':'Mixology · Learn & Create','.exp-enquire-label':'Find out more',
+      '.exp-gin-name':'Gin Tasting','.exp-gin-tag':'National & International Gins',
+      '.exp-wine-name':'Wine & Tapas Pairing','.exp-wine-opt1':'4 Wines · standard option','.exp-wine-opt2':'4 Premium Wines · top experience',
+      '.exp-port-name':'Port Wine Tasting','.exp-port-opt1':'Standard Ports — Ruby, Tawny, Dry White','.exp-port-opt2':'Vintage Ports — rare & special harvest',
+      '.exp-corp-name':'Corporate Events','.exp-corp-1':'Team Building & Corporate Dinners','.exp-corp-2':'Welcome Drinks & Networking Events',
+      '.exp-corp-3':'Company & year-end celebrations','.exp-corp-4':'Group tasting experiences','.exp-corp-5':'Tailored menu & drinks selection',
+      '.exp-corp-enquire-label':'Request a quote on WhatsApp',
+      '.hh-label':'Every night','.hh-tagline-text':'Every day · Drinks at special prices','.hh-start-lbl':'Start','.hh-end-lbl':'End',
+      '.hh-note-text':'Get here before 8pm and enjoy','.hh-imperial-desc':'Draft beer at a special price','.hh-caneca-desc':'For those who want more',
+      '.hh-wine-name':'Glass of Wine','.hh-wine-desc':'Red, white or rosé','.hh-gin-desc':'Classic and refreshing','.hh-spritz-desc':'Aperol, Campari or Hugo',
+      '.hh-special-name':'2 Classic Cocktails for the price of 1','.hh-special-desc':'Pick your favourites — Mojito, Cosmopolitan, Daiquiri, Negroni and more. Valid 6–8pm.','.hh-special-tag':'⭐ Special Offer',
+      '.menu-label':'Tapas & Petiscos','.menu-suggestion-label':'Tavern Suggestion','.menu-suggestion-name':'Dish of the Day + Glass of Wine of the Week',
+      '.menu-cat-classicos':'Portuguese Classics','.menu-cat-tabuas':'Boards',
+      '.insta-label':'Follow us','.insta-l1':'Cocktail Experience','.insta-l2':'Gin Tasting','.insta-l3':'Wine & Tapas','.insta-l4':'Port Wine',
+      '.insta-l5':'Happy Hour','.insta-l6':'Corporate Event','.insta-l7':'Unique Atmosphere','.insta-l8':'Serrana Board',
+      '.insta-follow-text':'Follow us for news, promotions and events',
+      '.hours-title':'Opening Hours','.hours-dom':'Sunday','.hours-dom-time':'Closed','.hours-seg':'Monday — Thursday','.hours-sex':'Friday & Saturday',
+      '.hh-note-label-text':'Happy Hour','.hh-note-val':'Every day · 6pm to 8pm',
+      '.contact-title':'Contact','.contact-reservations-label':'Reservations','.location-title':'Location',
+      '.wa-contact-label':'Chat with us on WhatsApp','.wa-text':'WhatsApp','.map-open-text':'Open in Google Maps →',
+      '.footer-about':'The Bar','.footer-exp':'Experiences','.footer-contact':'Contact',
+      '.footer-copy-text':'© 2026 Oporto Tavern · Prices include VAT · Ask about allergens',
+      '.pp-label-text':'Happy Hour','.pp-title-text':'Tonight 6pm to 8pm!','.pp-sub-text':'Draft Beer · Wine · Gin & Tonic · Spritz\n2 cocktails for the price of 1','.pp-btn-text':'See more',
+    }
+  };
+
+  function setLang(lang){
+    document.getElementById('body-root').className='lang-'+lang;
+    document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+    const t=T[lang];
+    for(const[sel,txt] of Object.entries(t)){
+      try{ document.querySelectorAll(sel).forEach(el=>el.textContent=txt); }catch(e){}
+    }
+    // Titles with em
+    if(lang==='pt'){
+      document.querySelector('.about-title-text').innerHTML='Um bar com<br><em>alma portuguesa</em>';
+      document.querySelector('.reviews-title').innerHTML='Experiências <em>Reais</em>';
+      document.querySelector('.exp-title').innerHTML='As Nossas <em>Experiências</em>';
+      document.querySelector('.hh-title-text').innerHTML='Happy <em>Hour</em>';
+      document.querySelector('.menu-title').innerHTML='O Nosso <em>Menu</em>';
+      document.querySelector('.insta-title').innerHTML='No <em>Instagram</em>';
+    } else {
+      document.querySelector('.about-title-text').innerHTML='A bar with<br><em>Portuguese soul</em>';
+      document.querySelector('.reviews-title').innerHTML='Real <em>Experiences</em>';
+      document.querySelector('.exp-title').innerHTML='Our <em>Experiences</em>';
+      document.querySelector('.hh-title-text').innerHTML='Happy <em>Hour</em>';
+      document.querySelector('.menu-title').innerHTML='Our <em>Menu</em>';
+      document.querySelector('.insta-title').innerHTML='On <em>Instagram</em>';
+    }
+    // Menu tabs
+    const tabs={pt:['Petiscos','Tábuas','Tapas & Snacks'],en:['Petiscos','Boards','Tapas & Snacks']};
+    document.querySelectorAll('.menu-tab').forEach((t,i)=>t.textContent=tabs[lang][i]);
+    // data-lang
+    document.querySelectorAll('[data-lang]').forEach(el=>{
+      el.style.display=el.getAttribute('data-lang')===lang?'':'none';
+    });
+  }
+</script>
+</body>
+</html>
